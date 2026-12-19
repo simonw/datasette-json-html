@@ -33,18 +33,21 @@ def render_cell(value):
         return None
     if isinstance(data, list):
         # Handle list-of-links
-        if len(data) == 0:
+        bits = []
+        for item in data:
+            if item is None:
+                continue
+            if not isinstance(item, dict) or set(item) not in valid_link_keys_no_description:
+                return None
+            href = item["href"]
+            if href is None or href == "":
+                continue
+            if not isinstance(href, str) or not is_sensible_href(href):
+                return None
+            bits.append(build_link(item))
+        if not bits:
             return None
-        if all(
-            isinstance(item, dict)
-            and set(item.keys()) in valid_link_keys_no_description
-            and is_sensible_href(item["href"])
-            for item in data
-        ):
-            bits = [build_link(item) for item in data]
-            return markupsafe.Markup(", ".join(bits))
-        else:
-            return None
+        return markupsafe.Markup(", ".join(bits))
     keys = set(data.keys())
     if keys in valid_link_keys:
         # Render {"href": "...", "label": "..."} as link

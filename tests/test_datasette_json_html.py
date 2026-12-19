@@ -87,3 +87,29 @@ def test_render_cell(input, expected):
     actual = render_cell(json.dumps(input))
     assert expected == actual
     assert actual is None or isinstance(actual, markupsafe.Markup)
+
+
+def test_optional_links():
+    links = [
+        None,
+        {"href": "/one", "label": "One"},
+        {"href": "", "label": "Missing"},
+        {"href": None, "label": "Missing"},
+        {"href": "/two", "label": "Two"},
+    ]
+    assert render_cell(json.dumps(links)) == (
+        '<a href="/one">One</a>, <a href="/two">Two</a>'
+    )
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        [None, {"href": "", "label": "Missing"}],
+        [{"href": "/one", "label": "One"}, {"href": ""}],
+        [{"href": "/one", "label": "One"}, {"href": 0, "label": "Bad"}],
+        [None, {"href": "relative", "label": "Bad"}],
+    ],
+)
+def test_unrenderable_links(items):
+    assert render_cell(json.dumps(items)) is None
