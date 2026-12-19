@@ -65,6 +65,8 @@ Will be rendered as a comma-separated list of `<a href="">` links:
     <a href="https://simonwillison.net/">Simon Willison</a>,
     <a href="https://github.com/simonw/datasette">Datasette</a>
 
+In a list of links, `null` entries and links with a `null` or empty `href` are skipped. This lets you use a SQL `CASE` expression to include optional links. If no links remain, the original JSON is left unchanged.
+
 The `href` property must begin with `https://` or `http://` or `/`, to avoid potential XSS injection attacks (for example URLs that begin with `javascript:`).
 
 Lists of links cannot include `"description"` keys.
